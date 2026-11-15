@@ -9,11 +9,74 @@ type AuthMode = "login" | "signup";
 
 function EpilyseMark() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent/40 bg-accent/15 shadow-[0_0_24px_rgba(79,124,255,0.12)]">
-        <span className="font-mono text-sm font-bold text-accent">E</span>
+    <div className="flex items-center gap-3">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 shadow-[0_0_24px_rgba(79,124,255,0.16)]">
+        <span className="font-mono text-base font-bold text-accent">E</span>
       </div>
-      <span className="text-sm font-semibold tracking-tight text-ink">Epilyse</span>
+      <span className="text-base font-semibold tracking-tight text-white">Epilyse</span>
+    </div>
+  );
+}
+
+function CodeMapIllustration() {
+  return (
+    <div className="auth-map relative mt-12 hidden max-w-[650px] sm:block" aria-hidden="true">
+      <div className="auth-map-glow absolute -inset-12 rounded-full bg-accent/10 blur-3xl" />
+      <div className="auth-map-grid absolute inset-0 rounded-2xl opacity-30" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#10131a]/90 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-accent">
+              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="1.6">
+                <circle cx="6" cy="6" r="2" /><circle cx="18" cy="7" r="2" /><circle cx="12" cy="18" r="2" />
+                <path d="m8 6.5 8 0M7.2 7.8l3.7 8.3m6-7.4-3.8 7.2" />
+              </svg>
+            </span>
+            <div>
+              <p className="text-xs font-medium text-white">Repository map</p>
+              <p className="mt-0.5 text-[10px] text-muted-dark">A clearer view of your code</p>
+            </div>
+          </div>
+          <span className="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2.5 py-1 text-[10px] text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 auth-status-pulse" />
+            Ready to explore
+          </span>
+        </div>
+
+        <div className="relative h-[255px] overflow-hidden sm:h-[300px]">
+          <svg className="absolute inset-0 h-full w-full" viewBox="0 0 650 300" fill="none">
+            <path className="auth-map-line auth-map-line-a" d="M117 146 236 91l116 65 125-82M236 91l5 131 111-66 125 69M117 146l124 76 111-66" stroke="url(#map-line)" strokeWidth="1.2" />
+            <path d="M117 146 236 91l116 65 125-82M236 91l5 131 111-66 125 69M117 146l124 76 111-66" stroke="rgba(255,255,255,.09)" strokeWidth="1" />
+            <defs>
+              <linearGradient id="map-line" x1="115" y1="90" x2="480" y2="230" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#7896ff" stopOpacity="0" /><stop offset=".52" stopColor="#7896ff" /><stop offset="1" stopColor="#8b77ff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="auth-map-node auth-map-node-one absolute left-[15%] top-[41%]">
+            <span className="auth-map-node-dot bg-violet-300" /><span className="auth-map-node-label">entry point</span>
+          </div>
+          <div className="auth-map-node auth-map-node-two absolute left-[34%] top-[22%]">
+            <span className="auth-map-node-dot bg-blue-300" /><span className="auth-map-node-label">module</span>
+          </div>
+          <div className="auth-map-node auth-map-node-three absolute left-[52%] top-[48%]">
+            <span className="auth-map-node-dot auth-map-node-core bg-accent" /><span className="auth-map-node-label">dependency</span>
+          </div>
+          <div className="auth-map-node auth-map-node-four absolute left-[72%] top-[24%]">
+            <span className="auth-map-node-dot bg-cyan-200" /><span className="auth-map-node-label">symbol</span>
+          </div>
+          <div className="auth-map-node auth-map-node-five absolute left-[73%] top-[69%]">
+            <span className="auth-map-node-dot bg-indigo-300" /><span className="auth-map-node-label">module</span>
+          </div>
+          <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0b0e14]/85 px-4 py-3 backdrop-blur-md">
+            <div className="flex items-center gap-3">
+              <span className="h-7 w-1 rounded-full bg-accent" />
+              <div><p className="text-[11px] text-white">From files to relationships</p><p className="mt-0.5 text-[10px] text-muted-dark">Explore the structure behind your repository</p></div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-muted" stroke="currentColor" strokeWidth="1.7"><path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -144,24 +207,50 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#090b10] px-5 py-10 text-ink">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(79,124,255,0.09),transparent_38%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.11)_0.7px,transparent_0.7px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
+    <main className="auth-scene relative min-h-screen w-full overflow-hidden bg-[#090b10] px-5 py-7 text-ink sm:px-8 sm:py-9 lg:px-12">
+      <div className="auth-scene-glow auth-scene-glow-one" />
+      <div className="auth-scene-glow auth-scene-glow-two" />
+      <div className="auth-scene-grid" />
 
-      <div className="relative z-10 w-full max-w-[410px]">
-        <div className="mb-8 flex justify-center">
-          <EpilyseMark />
-        </div>
-
-        <section className="rounded-xl border border-white/[0.1] bg-[#11151c]/95 p-7 shadow-2xl shadow-black/30 sm:p-8">
-          <div className="mb-7 text-center">
-            <h1 className="text-xl font-semibold tracking-tight text-white">
-              {isLogin ? "Welcome back" : "Create your account"}
+      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-3.5rem)] w-full max-w-[1440px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:gap-20">
+        <section className="auth-copy flex flex-col justify-center py-4 lg:min-h-[700px] lg:py-10">
+          <Link href="/login" className="mb-12 inline-flex w-fit" aria-label="Epilyse home">
+            <EpilyseMark />
+          </Link>
+          <div className="max-w-[760px]">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/[0.08] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-blue-200 sm:text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-300 auth-status-pulse" />
+              Repository intelligence for every engineer
+            </div>
+            <h1 className="auth-headline max-w-[760px] text-[clamp(2.8rem,6.5vw,6.3rem)] font-medium leading-[0.98] tracking-[-0.065em] text-white">
+              See how your<br className="hidden xl:block" /> codebase <span className="auth-headline-accent">really works.</span>
             </h1>
+            <p className="auth-subheadline mt-6 max-w-[570px] text-sm leading-7 text-[#a0a8b7] sm:text-base sm:leading-8">
+              Trace the connections behind your code. Explore dependencies, understand structure, and move through your repository with confidence.
+            </p>
+          </div>
+
+          <CodeMapIllustration />
+
+          <div className="mt-8 hidden items-center gap-3 text-[11px] text-muted-dark sm:flex">
+            <span className="h-px w-8 bg-white/15" />
+            <span>Less guesswork. More context.</span>
+          </div>
+        </section>
+
+        <div className="mx-auto w-full max-w-[460px]">
+        <section className="auth-card-enter w-full rounded-2xl border border-white/[0.1] bg-[#11151c]/90 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-9 lg:my-8">
+          <div className="mb-8">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
+              {isLogin ? "Your workspace awaits" : "Start with your repository"}
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">
+              {isLogin ? "Welcome back" : "Create your account"}
+            </h2>
             <p className="mt-2 text-sm leading-6 text-muted">
               {isLogin
-                ? "Sign in to continue to your repository workspace."
-                : "Start exploring your codebase with Epilyse."}
+                ? "Sign in to pick up where your code takes you."
+                : "Create an account and bring your codebase into focus."}
             </p>
           </div>
 
@@ -234,9 +323,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 w-full rounded-md bg-accent text-sm font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent text-sm font-semibold text-white shadow-[0_8px_24px_rgba(79,124,255,0.2)] transition-all hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_12px_30px_rgba(79,124,255,0.28)] focus:outline-none focus:ring-2 focus:ring-accent/50 disabled:cursor-wait disabled:opacity-60"
             >
-              {isSubmitting ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
+              {isSubmitting ? "Please wait..." : isLogin ? "Sign in to Epilyse" : "Create account"}
+              {!isSubmitting && <span className="transition-transform group-hover:translate-x-1">→</span>}
             </button>
             {error && (
               <p role="alert" className="text-xs leading-5 text-danger">
@@ -252,7 +342,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
           <div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-white/[0.08]" />
-            <span className="text-[11px] uppercase tracking-wider text-muted-dark">or</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-dark">or continue with</span>
             <span className="h-px flex-1 bg-white/[0.08]" />
           </div>
 
@@ -279,14 +369,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 setIsSubmitting(false);
               }
             }}
-            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-white/[0.12] bg-white/[0.02] text-sm font-medium text-ink transition-colors hover:border-white/[0.2] hover:bg-white/[0.05] focus:outline-none focus:ring-2 focus:ring-white/10"
+            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-white/[0.12] bg-white/[0.025] text-sm font-medium text-ink transition-all hover:border-white/[0.2] hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/10"
           >
             <GithubIcon />
             Continue with GitHub
           </button>
         </section>
 
-        <p className="mt-6 text-center text-sm text-muted">
+        <div className="text-center">
+        <p className="mt-6 text-sm text-muted">
           {isLogin ? "New to Epilyse?" : "Already have an account?"}{" "}
           <Link
             href={isLogin ? "/signup" : "/login"}
@@ -296,9 +387,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           </Link>
         </p>
 
-        <p className="mt-8 text-center text-[11px] leading-5 text-muted-dark">
-          By continuing, you agree to Epilyse&apos;s terms and privacy policy.
+        <p className="mt-7 text-[11px] leading-5 text-muted-dark">
+          Secure sign-in, built for your code.
         </p>
+        </div>
+        </div>
       </div>
     </main>
   );

@@ -18,12 +18,15 @@ def _registration():
     }
 
 
-def test_save_uses_user_key_and_replaces_latest_document(monkeypatch):
+def test_save_uses_user_and_repository_key_and_prunes_beyond_two(monkeypatch):
     monkeypatch.setenv("MONGODB_URI", "mongodb://example")
     monkeypatch.setenv("MONGODB_DATABASE", "Epilyse")
     monkeypatch.setenv("MONGODB_COLLECTION", "registered_repositories")
     mongodb._client.cache_clear()
     collection = MagicMock()
+    collection.find.return_value.sort.return_value.skip.return_value = [
+        {"_id": "old-repository"}
+    ]
     database = MagicMock()
     database.__getitem__.return_value = collection
     client = MagicMock()
@@ -33,8 +36,14 @@ def test_save_uses_user_key_and_replaces_latest_document(monkeypatch):
         mongodb.save_last_registered_repository("user-1", _registration())
 
     mongo_client.assert_called_once_with("mongodb://example", serverSelectionTimeoutMS=5000)
+    client.admin.command.assert_called_once_with("ping")
+    collection.create_index.assert_called_once_with(
+        [("user_id", 1), ("repository_id", 1)],
+        unique=True,
+        name="user_repository_unique",
+    )
     collection.replace_one.assert_called_once_with(
-        {"user_id": "user-1"},
+        {"user_id": "user-1", "repository_id": "repo-1"},
         {
             "user_id": "user-1",
             "repository_id": "repo-1",
@@ -47,9 +56,14 @@ def test_save_uses_user_key_and_replaces_latest_document(monkeypatch):
         },
         upsert=True,
     )
+    collection.find.assert_called_once_with({"user_id": "user-1"}, {"_id": 1})
+    collection.find.return_value.sort.assert_called_once_with(
+        [("timestamp", mongodb.DESCENDING), ("_id", mongodb.DESCENDING)]
+    )
+    collection.delete_many.assert_called_once_with({"_id": {"$in": ["old-repository"]}})
 
 
-def test_read_returns_document_without_mongodb_id(monkeypatch):
+def test_read_returns_latest_document_without_mongodb_id(monkeypatch):
     monkeypatch.setenv("MONGODB_URI", "mongodb://example")
     monkeypatch.setenv("MONGODB_DATABASE", "Epilyse")
     monkeypatch.setenv("MONGODB_COLLECTION", "registered_repositories")
@@ -66,7 +80,10 @@ def test_read_returns_document_without_mongodb_id(monkeypatch):
 
     if result != {"user_id": "user-1"}:
         raise AssertionError(f"Unexpected MongoDB document: {result}")
-    collection.find_one.assert_called_once_with({"user_id": "user-1"})
+    collection.find_one.assert_called_once_with(
+        {"user_id": "user-1"},
+        sort=[("timestamp", mongodb.DESCENDING), ("_id", mongodb.DESCENDING)],
+    )
 
 
 def test_missing_configuration_is_reported_without_constructing_client(monkeypatch):
@@ -98,12 +115,8 @@ def test_server_selection_timeout_is_classified_as_unavailable(monkeypatch):
     monkeypatch.setenv("MONGODB_DATABASE", "Epilyse")
     monkeypatch.setenv("MONGODB_COLLECTION", "registered_repositories")
     mongodb._client.cache_clear()
-    collection = MagicMock()
-    collection.find_one.side_effect = ServerSelectionTimeoutError("secret-host")
-    database = MagicMock()
-    database.__getitem__.return_value = collection
     client = MagicMock()
-    client.__getitem__.return_value = database
+    client.admin.command.side_effect = ServerSelectionTimeoutError("secret-host")
 
     with patch.object(mongodb, "MongoClient", return_value=client):
         with pytest.raises(mongodb.MongoPersistenceError, match="unavailable"):
@@ -115,18 +128,15 @@ def test_authentication_operation_failure_is_classified_without_details(monkeypa
     monkeypatch.setenv("MONGODB_DATABASE", "Epilyse")
     monkeypatch.setenv("MONGODB_COLLECTION", "registered_repositories")
     mongodb._client.cache_clear()
-    collection = MagicMock()
-    collection.find_one.side_effect = OperationFailure("password leaked", code=18)
-    database = MagicMock()
-    database.__getitem__.return_value = collection
     client = MagicMock()
-    client.__getitem__.return_value = database
+    client.admin.command.side_effect = OperationFailure("password leaked", code=18)
 
     with patch.object(mongodb, "MongoClient", return_value=client):
         with pytest.raises(mongodb.MongoPersistenceError) as error:
             mongodb.get_last_registered_repository("user-1")
 
-    if str(error.value) != "MongoDB authentication failed. Could not read the registration.":
+    expected = "MongoDB authentication failed. Could not read the registration."
+    if str(error.value) != expected:
         raise AssertionError(f"Unexpected safe authentication error: {error.value}")
     if "password" in str(error.value):
         raise AssertionError("MongoDB operation details were exposed.")

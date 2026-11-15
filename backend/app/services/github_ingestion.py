@@ -13,6 +13,10 @@ from ..db.database import get_connection
 load_dotenv()
 
 
+class GitHubRateLimitError(RuntimeError):
+    """Raised when GitHub's API quota prevents repository registration."""
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -61,7 +65,7 @@ def canonical_github_url(url: str) -> str:
 
 
 def get_github_client() -> Github:
-    token = os.getenv("GITHUB_TOKEN")
+    token = os.getenv("GITHUB_TOKEN", "").strip()
 
     if token:
         return Github(auth=Auth.Token(token))
@@ -156,6 +160,28 @@ def register_repository(url: str, branch: str | None = None ,sha : str|None = No
         }
 
     except GithubException as exc:
+        error_data = exc.data if isinstance(exc.data, dict) else {}
+        error_message = str(error_data.get("message", "")).lower()
+        response_headers = exc.headers or {}
+        rate_limit_exhausted = (
+            exc.status == 403
+            and (
+                "rate limit exceeded" in error_message
+                or response_headers.get("X-RateLimit-Remaining") == "0"
+            )
+        )
+        if rate_limit_exhausted:
+            token_configured = bool(os.getenv("GITHUB_TOKEN", "").strip())
+            credential_hint = (
+                "Check that GITHUB_TOKEN in Render is valid and can read this repository."
+                if token_configured
+                else "Set GITHUB_TOKEN in Render to use the higher authenticated API quota."
+            )
+            reset_at = response_headers.get("X-RateLimit-Reset")
+            reset_hint = f" GitHub reports quota reset at Unix time {reset_at}." if reset_at else ""
+            raise GitHubRateLimitError(
+                f"GitHub API rate limit exceeded. {credential_hint}{reset_hint}"
+            ) from exc
         if exc.status == 404:
             raise ValueError(
                 "Repository or branch not found, or you lack permission to access it."

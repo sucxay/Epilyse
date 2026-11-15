@@ -21,6 +21,22 @@ export function useLastRegisteredRepository(): LastRegisteredRepositoryState {
       try {
         const response = await getLastRegisteredRepository();
         if (active) {
+          const registeredRepository = response.repository;
+          const cachedGraph = window.localStorage.getItem("coderag-latest-graph");
+          if (registeredRepository && cachedGraph) {
+            try {
+              const cachedRegistration = JSON.parse(cachedGraph)?.registration;
+              if (cachedRegistration?.repository_id !== registeredRepository.repository_id) {
+                window.localStorage.removeItem("coderag-latest-graph");
+                window.localStorage.setItem(
+                  "epilyse-repository-id",
+                  registeredRepository.repository_id,
+                );
+              }
+            } catch {
+              window.localStorage.removeItem("coderag-latest-graph");
+            }
+          }
           setRepository(response.repository);
         }
       } catch (requestError) {
@@ -39,8 +55,10 @@ export function useLastRegisteredRepository(): LastRegisteredRepositoryState {
     }
 
     void load();
+    window.addEventListener("epilyse:repository-updated", load);
     return () => {
       active = false;
+      window.removeEventListener("epilyse:repository-updated", load);
     };
   }, []);
 

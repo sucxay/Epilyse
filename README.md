@@ -27,6 +27,11 @@ EPILYSE_DB_PATH=/var/data/epilyse.db
 EPILYSE_GRAPH_ROOT=/var/data/graphs
 ```
 
+`GITHUB_TOKEN` must be configured as a Render backend environment secret and
+must be able to read the repositories being registered. Without it, GitHub
+applies a much smaller unauthenticated API quota; registration returns a clear
+rate-limit error when that quota is exhausted.
+
 Attach a Render persistent disk mounted at `/var/data`. Without a persistent
 disk, Render's filesystem is ephemeral and repository registrations, revisions,
 and graph snapshots will disappear on restart or redeploy. The current
@@ -34,9 +39,10 @@ architecture intentionally keeps SQLite and JSON snapshots together on that
 disk; a managed database/object-storage migration can be introduced later if
 horizontal scaling is required.
 
-MongoDB stores the latest registered repository per authenticated Supabase user.
-Keep the Atlas URI in the deployment environment only; never commit it or place
-credentials in `.env.example`.
+MongoDB stores up to two repository registrations per authenticated Supabase
+user. Registering a third repository removes that user's oldest registration;
+other users' registrations are unaffected. Keep the Atlas URI in the deployment
+environment only; never commit it or place credentials in `.env.example`.
 
 Set the frontend environment variable to the deployed backend:
 

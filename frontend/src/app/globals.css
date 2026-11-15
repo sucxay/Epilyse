@@ -54,6 +54,177 @@ textarea {
   font: inherit;
 }
 
+/* ── Authentication landing ────────────────────────────────────────── */
+.auth-scene {
+  isolation: isolate;
+}
+
+.auth-scene-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(90deg, black, transparent 76%);
+}
+
+.auth-scene-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(100px);
+  animation: auth-drift 18s ease-in-out infinite alternate;
+}
+
+.auth-scene-glow-one {
+  width: 460px;
+  height: 460px;
+  top: 4%;
+  left: 13%;
+  background: rgba(63, 92, 220, 0.13);
+}
+
+.auth-scene-glow-two {
+  width: 320px;
+  height: 320px;
+  right: 4%;
+  bottom: 0;
+  background: rgba(108, 71, 183, 0.1);
+  animation-delay: -8s;
+}
+
+.auth-headline {
+  animation: auth-rise-in 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-headline-accent {
+  color: #9baeff;
+  background: linear-gradient(105deg, #e2e7ff 3%, #9caeff 46%, #b49cff 92%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.auth-subheadline {
+  animation: auth-rise-in 850ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-card-enter {
+  animation: auth-card-in 700ms 120ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-map-grid {
+  background-image: radial-gradient(rgba(183, 195, 255, 0.32) 0.8px, transparent 0.8px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+}
+
+.auth-map-glow {
+  animation: auth-map-glow 7s ease-in-out infinite alternate;
+}
+
+.auth-map-node {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  animation: auth-node-in 600ms both;
+}
+
+.auth-map-node-one { animation-delay: 250ms; }
+.auth-map-node-two { animation-delay: 400ms; }
+.auth-map-node-three { animation-delay: 550ms; }
+.auth-map-node-four { animation-delay: 700ms; }
+.auth-map-node-five { animation-delay: 850ms; }
+
+.auth-map-node-dot {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  box-shadow: 0 0 16px currentColor;
+}
+
+.auth-map-node-core {
+  width: 14px;
+  height: 14px;
+  border-width: 3px;
+  animation: auth-node-pulse 2.8s ease-out infinite;
+}
+
+.auth-map-node-label {
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  background: rgba(12, 15, 22, 0.78);
+  color: rgba(226, 232, 245, 0.76);
+  font: 10px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.auth-map-line-a {
+  stroke-dasharray: 12 12;
+  animation: auth-flow 12s linear infinite;
+}
+
+.auth-status-pulse {
+  box-shadow: 0 0 12px currentColor;
+  animation: auth-status-pulse 2s ease-in-out infinite;
+}
+
+@keyframes auth-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auth-card-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes auth-node-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes auth-flow {
+  to { stroke-dashoffset: -240; }
+}
+
+@keyframes auth-node-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(79, 124, 255, 0.7), 0 0 16px rgba(79, 124, 255, 0.75); }
+  70%, 100% { box-shadow: 0 0 0 12px rgba(79, 124, 255, 0), 0 0 20px rgba(79, 124, 255, 0.35); }
+}
+
+@keyframes auth-status-pulse {
+  50% { opacity: 0.5; }
+}
+
+@keyframes auth-drift {
+  to { transform: translate3d(45px, -28px, 0) scale(1.12); }
+}
+
+@keyframes auth-map-glow {
+  to { opacity: 0.45; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-scene *,
+  .auth-scene *::before,
+  .auth-scene *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ── Minimal desktop scrollbars ─────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;

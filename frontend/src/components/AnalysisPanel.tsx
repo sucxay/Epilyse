@@ -36,6 +36,9 @@ export function AnalysisPanel({ onComplete, className = "" }: AnalysisPanelProps
       if (!registration.repository_id || !registration.current_commit_sha) {
         throw new Error("Repository registration succeeded, but no commit SHA was returned.");
       }
+      window.localStorage.removeItem("coderag-latest-graph");
+      window.localStorage.setItem("epilyse-repository-id", registration.repository_id);
+      window.dispatchEvent(new Event("epilyse:repository-updated"));
       setStep("cloning");
       const clone = await cloneRepository(registration.repository_id, registration.current_commit_sha);
       if (clone.commit_sha !== registration.current_commit_sha) {

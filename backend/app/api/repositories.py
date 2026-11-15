@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from backend.app.auth import require_supabase_user
 from ..db.database import get_connection
 from ..schemas.github_schemas import RepositoryRegisterRequest
-from ..services.github_ingestion import register_repository 
+from ..services.github_ingestion import GitHubRateLimitError, register_repository
 from ..services.mongodb import (
     MongoPersistenceError,
     get_last_registered_repository,
@@ -31,8 +31,10 @@ def register(
         ).isoformat()
         save_last_registered_repository(user["id"], registration)
         return registration
-    except ValueError as exc :
-        raise HTTPException(status_code=400 , detail=str(exc))
+    except GitHubRateLimitError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except MongoPersistenceError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -100,4 +102,3 @@ def retry_ingestion(repository_id: str, background_tasks: BackgroundTasks):
         revision["commit_sha"],
     )
     return {"status": "accepted", "commit_sha": revision["commit_sha"]}
-    

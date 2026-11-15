@@ -1,4 +1,4 @@
-"""Lazy MongoDB persistence for user-specific repository registrations."""
+"""MongoDB persistence for the two most recent repositories per user."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from functools import lru_cache
 from typing import Any
 from urllib.parse import urlsplit
 
-from pymongo import MongoClient
+from pymongo import DESCENDING, MongoClient
 from pymongo.collection import Collection
 from pymongo.errors import (
     AutoReconnect,
@@ -97,16 +97,24 @@ def _failure(operation: str, exc: BaseException) -> MongoPersistenceError:
 def _collection(operation: str) -> Collection:
     try:
         uri, database, collection = _settings()
-        return _client(uri)[database][collection]
+        client = _client(uri)
+        client.admin.command("ping")
+        result = client[database][collection]
+        result.create_index(
+            [("user_id", 1), ("repository_id", 1)],
+            unique=True,
+            name="user_repository_unique",
+        )
+        return result
     except MongoPersistenceError as exc:
         logger.error("MongoDB %s failure (configuration)", operation)
-        raise exc
+        raise
     except PyMongoError as exc:
         raise _failure(operation, exc) from exc
 
 
 def save_last_registered_repository(user_id: str, registration: dict[str, Any]) -> None:
-    """Replace the authenticated user's previous registration."""
+    """Save a registration and retain only the user's two newest repositories."""
 
     document = {
         "user_id": user_id,
@@ -122,7 +130,21 @@ def save_last_registered_repository(user_id: str, registration: dict[str, Any]) 
         raise MongoPersistenceError("Registration timestamp is missing.")
 
     try:
-        _collection("save").replace_one({"user_id": user_id}, document, upsert=True)
+        collection = _collection("save")
+        collection.replace_one(
+            {"user_id": user_id, "repository_id": document["repository_id"]},
+            document,
+            upsert=True,
+        )
+        older_repositories = list(
+            collection.find({"user_id": user_id}, {"_id": 1})
+            .sort([("timestamp", DESCENDING), ("_id", DESCENDING)])
+            .skip(2)
+        )
+        if older_repositories:
+            collection.delete_many(
+                {"_id": {"$in": [repository["_id"] for repository in older_repositories]}}
+            )
     except PyMongoError as exc:
         raise _failure("save", exc) from exc
 
@@ -131,7 +153,10 @@ def get_last_registered_repository(user_id: str) -> dict[str, Any] | None:
     """Return the authenticated user's latest registration, if one exists."""
 
     try:
-        document = _collection("read").find_one({"user_id": user_id})
+        document = _collection("read").find_one(
+            {"user_id": user_id},
+            sort=[("timestamp", DESCENDING), ("_id", DESCENDING)],
+        )
     except PyMongoError as exc:
         raise _failure("read", exc) from exc
 

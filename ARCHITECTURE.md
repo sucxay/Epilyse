@@ -11,7 +11,7 @@
 - `backend/app/db/database.py`: Provides SQLite connections.
 - `backend/app/db/init_db.py`: Creates the SQLite schema.
 - `backend/app/services/github_ingestion.py`: Validates GitHub repositories and registration data.
-- `backend/app/services/mongodb.py`: Lazily persists and retrieves each authenticated user's latest repository registration.
+- `backend/app/services/mongodb.py`: Verifies MongoDB connectivity and persists each authenticated user's two most recent repository registrations.
 - `backend/app/services/repo_cloner.py`: Performs exact shallow Git checkouts.
 - `backend/app/services/source_analyzer.py`: Discovers and classifies source files.
 - `backend/app/parser/tree_sitter_parser.py`: Parses supported source files.
@@ -31,8 +31,8 @@
 - `frontend/src/app/quality/page.tsx`: Quality analysis page — stability index from code_hash/previous_reference fields, entity breakdown by kind, complexity registry.
 - `frontend/src/app/repositories/page.tsx`: Repositories page — shows the authenticated user's MongoDB-persisted registration with repository status and direct navigation shortcuts.
 - `frontend/src/app/settings/page.tsx`: Settings page — backend connection inspector, server-side registration inspector, localStorage cache manager, engine capabilities roadmap.
-- `frontend/src/app/login/page.tsx`: Login page — Supabase email/password and GitHub sign-in entry point.
-- `frontend/src/app/signup/page.tsx`: Signup page — Supabase account creation form with password confirmation.
+- `frontend/src/app/login/page.tsx`: Login page — responsive dark landing layout with animated repository map and Supabase sign-in options.
+- `frontend/src/app/signup/page.tsx`: Signup page — matching animated account creation layout with password confirmation.
 - `frontend/src/app/auth/callback/page.tsx`: OAuth callback page — exchanges the Supabase PKCE code and restores the browser session.
 
 ### Components
@@ -43,7 +43,7 @@
 - `frontend/src/components/StatRow.tsx`: Compact label-left / value-right information row for dense data panels.
 - `frontend/src/components/CustomCursor.tsx`: Optional pointer-fine cursor follower with lerp smoothing.
 - `frontend/src/components/Sidebar.tsx`: Re-exports `AppSidebar` for backward compatibility.
-- `frontend/src/components/AuthForm.tsx`: Shared responsive login and signup form with Supabase authentication and password visibility state.
+- `frontend/src/components/AuthForm.tsx`: Shared responsive login and signup experience with Supabase authentication, animated repository map, and password visibility state.
 - `frontend/src/components/AuthGate.tsx`: Client-side Supabase session gate that protects dashboard routes and redirects auth routes without callback races.
 
 ### API & Graph Libraries
@@ -63,7 +63,7 @@ The UI uses a dark Orchestrator-inspired design language with a `#111318` backgr
 
 ## Data Flow
 1. User submits a GitHub URL in `AnalysisPanel` → register → clone → build graph (3 sequential API calls).
-2. Registration persists the latest repository per authenticated user in MongoDB.
+2. Registration persists the two most recent repositories per authenticated user in MongoDB; registering a third prunes that user's oldest registration.
 3. Results stored in `localStorage` under `coderag-latest-graph` and `epilyse-repository-id`.
 4. Dashboard pages load `GET /repositories/last-registered` and prefer the MongoDB registration over the browser cache.
 5. Graph page polls `/repositories/{id}` and `/repositories/{id}/graph/latest` every 5s.
